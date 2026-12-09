@@ -1,6 +1,6 @@
 /* ============================================================
    ARSIP PROPERTI — Logika tampilan (javascript.js)
-   Versi 5.15 — 24 November 2026. Butuh Code.gs 3.5. Baru: nomor HP Puji Tan di penutup pesan WA (ke pembeli dan ke rekan agen). Sebelumnya (5.14): isian Perabot (Furnished / Semi furnished / Unfurnished) di properti dan di kebutuhan pembeli; ikut di detail, pesan WA, banner; pencocokan tidak kaku (beda perabot tetap muncul, diberi keterangan). Sebelumnya (5.13): gaya gambar jadi 3 (Banner, Watermark logo samar 25%, Polos) dan pilihan Kirim ke (Pembeli / Rekan agen) yang ikut gaya tapi bisa diganti, plus kotak Pesan yang ikut terkirim. Sebelumnya (5.12): gaya gambar promo jadi Banner Gading Pro dan Polos (untuk agen lain, tanpa tulisan, 4:5, pesan WA untuk rekan agen tanpa data penjual); Watermark lama dihapus. Sebelumnya (5.11): kotak penampil foto tingginya tetap (tombol tidak naik-turun) dan geser foto lebih ringan (foto kecil tampil dulu, foto tajam hanya untuk yang sedang dilihat). Sebelumnya (5.10): dokumen PDF (SHM, PBB, dll.) bisa diunggah, diubah jadi gambar per halaman di HP. Butuh file pdfjs.js dan pdfjs.worker.js di GitHub. Sebelumnya (5.9): foto di rincian properti bisa digeser kiri-kanan. Sebelumnya (5.8): nama agen seragam jadi "Puji Tan" di seluruh aplikasi, sapaan umum jadi "Semangat pagi investor properti!", dan pesan ke agen lain memakai nama dan kantor lengkap. Sebelumnya (5.6): sapaan pesan WhatsApp diperbaiki (gambar promo tidak lagi menyapa penjual) dan foto dikecilkan ke 1280 px supaya unggah lebih ringan. Sebelumnya (5.5): peringatan listing kembar saat menempel dari WhatsApp (tampil di layar yang sama, tanpa pindah halaman). Sebelumnya (5.4): komisi jual dan sewa dipisah di Listing dan di properti klien; foto properti tidak lagi diberi watermark; kolom Kota menerima nama kecamatan; watermark KTP/NPWP/Sertifikat jadi satu baris tulisan besar tanpa nama. Sebelumnya (5.3): gambar promo agen di menu Listing (maks 3, tanpa watermark) dan gaya gambar "Banner Gading Pro" di layar promo. Sebelumnya (5.1): data lama (arsip) tetap muncul di pencarian dengan label Arsip;
+   Versi 5.16 — 9 Desember 2026. Cocok dengan Code.gs 3.6 (tetap jalan di 3.5). Baru: foto dikirim lewat antrean di belakang layar (layar tidak terkunci, penanda di pojok bawah, gagal tidak hilang, tanpa dobel, peringatan sebelum menutup halaman); foto properti disimpan di HP supaya tidak diambil ulang; foto disiapkan 3 sekaligus; kirim ke WhatsApp per 10 foto (tidak lagi jatuh ke unduhan); foto kecil disimpan di server. Sebelumnya (5.15): nomor HP Puji Tan di penutup pesan WA (ke pembeli dan ke rekan agen). Sebelumnya (5.14): isian Perabot (Furnished / Semi furnished / Unfurnished) di properti dan di kebutuhan pembeli; ikut di detail, pesan WA, banner; pencocokan tidak kaku (beda perabot tetap muncul, diberi keterangan). Sebelumnya (5.13): gaya gambar jadi 3 (Banner, Watermark logo samar 25%, Polos) dan pilihan Kirim ke (Pembeli / Rekan agen) yang ikut gaya tapi bisa diganti, plus kotak Pesan yang ikut terkirim. Sebelumnya (5.12): gaya gambar promo jadi Banner Gading Pro dan Polos (untuk agen lain, tanpa tulisan, 4:5, pesan WA untuk rekan agen tanpa data penjual); Watermark lama dihapus. Sebelumnya (5.11): kotak penampil foto tingginya tetap (tombol tidak naik-turun) dan geser foto lebih ringan (foto kecil tampil dulu, foto tajam hanya untuk yang sedang dilihat). Sebelumnya (5.10): dokumen PDF (SHM, PBB, dll.) bisa diunggah, diubah jadi gambar per halaman di HP. Butuh file pdfjs.js dan pdfjs.worker.js di GitHub. Sebelumnya (5.9): foto di rincian properti bisa digeser kiri-kanan. Sebelumnya (5.8): nama agen seragam jadi "Puji Tan" di seluruh aplikasi, sapaan umum jadi "Semangat pagi investor properti!", dan pesan ke agen lain memakai nama dan kantor lengkap. Sebelumnya (5.6): sapaan pesan WhatsApp diperbaiki (gambar promo tidak lagi menyapa penjual) dan foto dikecilkan ke 1280 px supaya unggah lebih ringan. Sebelumnya (5.5): peringatan listing kembar saat menempel dari WhatsApp (tampil di layar yang sama, tanpa pindah halaman). Sebelumnya (5.4): komisi jual dan sewa dipisah di Listing dan di properti klien; foto properti tidak lagi diberi watermark; kolom Kota menerima nama kecamatan; watermark KTP/NPWP/Sertifikat jadi satu baris tulisan besar tanpa nama. Sebelumnya (5.3): gambar promo agen di menu Listing (maks 3, tanpa watermark) dan gaya gambar "Banner Gading Pro" di layar promo. Sebelumnya (5.1): data lama (arsip) tetap muncul di pencarian dengan label Arsip;
    daftar panjang tampil bertahap saat digulir; Listing punya panjang x lebar, keterangan tambahan masuk ke catatan,
    umur listing; baris kecil di Beranda yang menunjukkan ukuran dan lama muat data.
    Versi 5.0 — 2 November 2026. Butuh Code.gs 2.5. Baru: menu Listing untuk info properti dari grup WhatsApp agen lain
@@ -96,6 +96,7 @@ const CONFIG = {
   IDENTITAS_WA: 'Puji Tan - GP Kemang',   // cara memperkenalkan diri ke agen atau broker lain
   SEBUTAN_PEMBELI: 'investor properti',   // dipakai kalau pesannya tidak ditujukan ke satu orang tertentu
   FOTO_PER_HALAMAN: 6,        // foto per halaman di layar Bagikan (2 kolom x 3 baris)
+  VERSI: '5.16',              // versi tampilan, tampil di paling bawah Beranda (naikkan setiap revisi)
   VERSI_SERVER_MIN: '3.1'     // versi Code.gs yang dibutuhkan tampilan ini
 };
 
@@ -620,6 +621,17 @@ function configLengkap() {
 }
 
 /** Tulisan dirapikan saat jari pindah dari kotak isian. */
+/** 5.16: kotak Deskripsi: bulatan "• " muncul sendiri saat mulai mengetik dan setiap Enter. */
+function pasangPoin(t) {
+  const sisip = function (teks) { t.setRangeText(teks, t.selectionStart, t.selectionEnd, 'end'); t.dispatchEvent(new Event('input', { bubbles: true })); };
+  t.addEventListener('focus', function () { if (!t.value.trim()) { t.value = '• '; t.setSelectionRange(2, 2); } });
+  t.addEventListener('beforeinput', function (e) {
+    if (e.inputType === 'insertLineBreak' || e.inputType === 'insertParagraph') { e.preventDefault(); sisip('\n• '); }
+  });
+  // Baris bulatan kosong dibuang saat selesai mengetik (sebelum dirapikan dan disimpan).
+  t.addEventListener('blur', function () { t.value = t.value.split('\n').filter(function (b) { return b.replace(/[•\s]/g, ''); }).join('\n'); });
+}
+
 function pasangRapi(isian, fn) {
   isian.addEventListener('blur', function () {
     const v = fn(isian.value);
@@ -784,11 +796,12 @@ function bukaDb() {
   if (dbJanji) return dbJanji;
   dbJanji = new Promise(function (ok, gagal) {
     if (!window.indexedDB) { gagal(new Error('idb')); return; }
-    const r = indexedDB.open('arsip-properti', 1);
+    const r = indexedDB.open('arsip-properti', 2);
     r.onupgradeneeded = function () {
       const db = r.result;
       if (!db.objectStoreNames.contains('kv')) db.createObjectStore('kv');
       if (!db.objectStoreNames.contains('mini')) db.createObjectStore('mini');
+      if (!db.objectStoreNames.contains('foto')) db.createObjectStore('foto');   // 5.16: foto properti ukuran penuh
     };
     r.onsuccess = function () { ok(r.result); };
     r.onerror = function () { gagal(r.error); };
@@ -844,7 +857,7 @@ function muatFotoTertunda() {
 }
 
 function jumlahFotoTertunda() {
-  return S.foto ? S.foto.items.filter(function (x) { return !x.tersimpan; }).length : 0;
+  return (S.foto ? S.foto.items.filter(function (x) { return !x.tersimpan; }).length : 0) + ANTRE.daftar.length;
 }
 
 /* ════════════════════════════════════════════════════════════
@@ -921,6 +934,12 @@ function bersihkanSemua(buangDiHp) {
   if (buangDiHp) {
     dbBuang('kv', 'foto');
     dbKosongkan('mini');
+    dbKosongkan('foto');
+    // Sama dengan foto tertunda: dibuang hanya saat Keluar (sudah dikonfirmasi) atau sesi berakhir (diberi tahu).
+    clearTimeout(ANTRE.ulang);
+    ANTRE.daftar = [];
+    dbBuang('kv', 'antre');
+    antreGambar();
   }
 }
 
@@ -1330,6 +1349,7 @@ async function muatData(tujuan) {
 
 /** Data dari server: isian yang belum ada (server lama) diberi nilai kosong supaya layar tidak rusak. */
 function terimaData(d) {
+  setTimeout(antreMuat, 0);   // 5.16: lanjutkan antrean kirim foto yang tersimpan di HP
   // 2.7: isian kosong tidak dikirim server; di sini diisi lagi supaya bentuk datanya tetap sama.
   const sk = d.skema || {};
   const bukaPak = function (x) {
@@ -1388,12 +1408,19 @@ async function ambilFotoBesar(idDokumen, untuk) {
     if (dk && DOK_KLIEN.indexOf(dk.jenis) >= 0) throw new Error(dk.jenis + ' tidak boleh dibagikan.');
   }
   if (S.urlFoto.has(idDokumen)) return S.urlFoto.get(idDokumen);
-  const j = await panggil('ambilFoto', { id_dokumen: idDokumen, untuk: untuk || '' });
-  if (!j.ok) throw new Error(j.pesan || 'Foto tidak bisa dibuka.');
-  const blob = base64KeBlob(j.data.gambar, j.data.mime || 'image/jpeg');
+  const d0 = cariDokumen(idDokumen);
+  // 5.16: hanya foto properti yang disimpan di HP (KTP/NPWP/Sertifikat tidak pernah, demi keamanan).
+  const bolehSimpan = d0 && d0.jenis === 'Foto properti';
+  let blob = bolehSimpan ? await dbAmbil('foto', idDokumen) : null;
+  if (!(blob instanceof Blob)) {
+    const j = await panggil('ambilFoto', { id_dokumen: idDokumen, untuk: untuk || '' });
+    if (!j.ok) throw new Error(j.pesan || 'Foto tidak bisa dibuka.');
+    blob = base64KeBlob(j.data.gambar, j.data.mime || 'image/jpeg');
+    if (bolehSimpan) simpanFotoHp(idDokumen, blob);
+  }
   const x = { url: URL.createObjectURL(blob), blob: blob };
   S.urlFoto.set(idDokumen, x);
-  if (S.urlFoto.size > 20) {
+  if (S.urlFoto.size > 60) {   // 5.16: dari 20, supaya kirim banyak foto tidak ada yang tergeser keluar
     const tertua = S.urlFoto.keys().next().value;
     URL.revokeObjectURL(S.urlFoto.get(tertua).url);
     S.urlFoto.delete(tertua);
@@ -1404,6 +1431,14 @@ async function ambilFotoBesar(idDokumen, untuk) {
     buatMini(blob).then(function (m) { if (m) simpanMini(idDokumen, m); }).catch(function () { /* abaikan */ });
   }
   return x;
+}
+
+/** 5.16: simpan foto properti di HP supaya tidak diambil ulang dari server. */
+async function simpanFotoHp(id, blob) {
+  // shortcut: lebih dari 300 foto (sekitar 60 MB) simpanan dikosongkan semua lalu diisi lagi seiring dipakai.
+  const n = await dbJalankan('foto', 'readonly', function (st) { return st.count(); });
+  if (n > 300) await dbKosongkan('foto');
+  dbTaruh('foto', id, blob);
 }
 
 /**
@@ -1453,6 +1488,129 @@ function lepasFoto() {
   if (S.foto && S.foto.items) S.foto.items.forEach(function (it) { if (it.url) URL.revokeObjectURL(it.url); });
   S.foto = null;
 }
+
+/* ════════════════════════════════════════════════════════════
+   5.16: ANTREAN KIRIM FOTO (di belakang layar)
+   Foto masuk antrean (disimpan di HP), dikirim satu per satu tanpa mengunci layar.
+   Setiap foto punya id_unggahan sendiri: kirim ulang tidak pernah membuat dobel di server.
+   Gagal tidak hilang: tetap di antrean dengan alasannya sampai terkirim atau dibuang sendiri oleh pengguna.
+   ════════════════════════════════════════════════════════════ */
+
+const ANTRE = { daftar: [], jalan: false, ulang: 0, terkirim: 0 };
+
+function antreSisa() { return ANTRE.daftar.length; }
+function antreSimpan() { return dbTaruh('kv', 'antre', ANTRE.daftar.map(function (x) { return Object.assign({}, x, { status: x.status === 'kirim' ? 'tunggu' : x.status }); })); }
+
+async function antreMuat() {
+  const d = await dbAmbil('kv', 'antre');
+  if (Array.isArray(d) && !ANTRE.daftar.length) ANTRE.daftar = d.map(function (x) { return Object.assign(x, { status: x.status === 'gagal' ? 'gagal' : 'tunggu' }); });
+  antreGambar();
+  antreJalan();
+}
+
+/** Disimpan ke HP dulu, baru dianggap masuk antrean. */
+async function antreTambah(items) {
+  items.forEach(function (x) { x.status = 'tunggu'; x.galat = ''; ANTRE.daftar.push(x); });
+  await antreSimpan();
+  antreGambar();
+  antreJalan();
+}
+
+async function antreJalan() {
+  if (ANTRE.jalan || !S.tiket) return;
+  ANTRE.jalan = true;
+  clearTimeout(ANTRE.ulang);
+  let tunda = false;
+  try {
+    for (;;) {
+      const it = ANTRE.daftar.find(function (x) { return x.status === 'tunggu'; });
+      if (!it || !S.tiket) break;
+      it.status = 'kirim';
+      antreGambar();
+      let jw = null;
+      try {
+        jw = await panggil('unggahDokumen', { id_unggahan: it.idUnggahan, id_klien: it.id_klien, id_properti: it.id_properti,
+          jenis: it.jenis, judul: it.judul, gambar: it.gambar, gambar_asli: it.asli || '', mini: it.mini || '' }, { batas: CONFIG.BATAS_WAKTU_UNGGAH_MS });
+      } catch (e) {
+        if (e instanceof GalatSesi) { it.status = 'tunggu'; break; }
+        // Koneksi putus: cek dulu apakah foto ini sempat sampai (anti-ganda).
+        try { const jc = await panggil('cekUnggahan', { id_unggahan: it.idUnggahan }); if (jc.ok && jc.data.ditemukan) jw = { ok: true, data: { dokumen: jc.data.dokumen } }; } catch (e2) { /* tetap putus */ }
+        if (!jw) { it.status = 'tunggu'; it.galat = 'Menunggu internet'; tunda = true; break; }
+      }
+      if (jw.ok) antreBerhasil(it, jw.data.dokumen);
+      else { it.status = 'gagal'; it.galat = jw.pesan || 'Ditolak server.'; }   // ditolak = belum tersimpan, aman dicoba lagi
+      await antreSimpan();
+    }
+  } finally {
+    ANTRE.jalan = false;
+    await antreSimpan();
+    antreGambar();
+    // shortcut: dicoba ulang tiap 30 detik selama aplikasi terbuka; aplikasi ditutup = lanjut saat dibuka lagi.
+    if (tunda) ANTRE.ulang = setTimeout(antreJalan, 30000);
+  }
+}
+
+function antreBerhasil(it, dok) {
+  ANTRE.daftar = ANTRE.daftar.filter(function (x) { return x !== it; });
+  ANTRE.terkirim++;
+  if (S.data && !S.data.dokumen.some(function (d) { return d.id_dokumen === dok.id_dokumen; })) S.data.dokumen.push(dok);
+  if (it.miniHp) simpanMini(dok.id_dokumen, it.miniHp);
+  // Layar klien yang sedang dibuka ikut diperbarui, kecuali sedang mengetik atau ada proses lain.
+  const ly = S.layar, ae = document.activeElement;
+  if (ly && ly.param && ly.param.id_klien === it.id_klien && ly.nama !== 'foto' && !S.sibuk && !S.tutupDialog &&
+      !(ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName))) tampilkan(ly);
+}
+
+/** Penanda kecil di pojok layar. Diketuk = daftar status setiap foto. */
+function antreGambar() {
+  let b = document.getElementById('antreLencana');
+  const n = antreSisa(), gagal = ANTRE.daftar.filter(function (x) { return x.status === 'gagal'; }).length;
+  if (!n) {
+    if (b) b.remove();
+    if (ANTRE.terkirim) { tampilToastAntre(ANTRE.terkirim + ' foto terkirim'); ANTRE.terkirim = 0; }
+    return;
+  }
+  if (!b) { b = el('button', { type: 'button', id: 'antreLencana', onclick: antreBukaDaftar }); document.body.append(b); }
+  const kirim = ANTRE.daftar.some(function (x) { return x.status === 'kirim'; });
+  b.className = 'antre-lencana' + (gagal ? ' gagal' : '');
+  b.textContent = gagal ? gagal + ' foto gagal terkirim' : (kirim ? 'Mengirim foto, sisa ' + n : n + ' foto menunggu internet');
+  b.setAttribute('aria-label', b.textContent + '. Ketuk untuk melihat rinciannya.');
+}
+
+function tampilToastAntre(teks) {
+  const t = el('div', { class: 'antre-lencana selesai', role: 'status', text: teks });
+  document.body.append(t);
+  umumkan(teks);
+  setTimeout(function () { t.remove(); }, 3500);
+}
+
+function antreBukaDaftar() {
+  const ket = { tunggu: 'Menunggu giliran', kirim: 'Sedang dikirim', gagal: 'Gagal' };
+  const nama = function (id) { const k = cariKlien(id); return k ? k.nama : 'Klien'; };
+  const isi = el('div', { class: 'antre-daftar' }, ANTRE.daftar.map(function (x) {
+    return el('div', { class: 'antre-baris' + (x.status === 'gagal' ? ' gagal' : '') },
+      el('p', { class: 'tebal', text: (x.judul || x.jenis) + ' · ' + nama(x.id_klien) }),
+      el('p', { class: 'kecil', text: ket[x.status] + (x.galat ? ': ' + x.galat : '') }));
+  }));
+  const adaGagal = ANTRE.daftar.some(function (x) { return x.status === 'gagal'; });
+  pilihDialog({ judul: 'Foto belum terkirim (' + antreSisa() + ')',
+    pesan: 'Foto aman tersimpan di HP ini dan dikirim otomatis. Jangan tutup aplikasi sampai semua terkirim.', isi: isi,
+    teksBatal: 'Tutup',
+    pilihan: [{ nilai: 'ulang', teks: 'Kirim ulang sekarang', kelas: 'tombol-utama', ikon: 'ulang' }]
+      .concat(adaGagal ? [{ nilai: 'buang', teks: 'Buang foto yang gagal', kelas: 'tombol-bahaya' }] : [])
+  }).then(async function (v) {
+    if (v === 'ulang') { ANTRE.daftar.forEach(function (x) { if (x.status !== 'kirim') { x.status = 'tunggu'; x.galat = ''; } }); antreJalan(); }
+    if (v === 'buang' && await konfirmasi('Buang foto yang gagal?', 'Foto ini belum ada di server. Kalau dibuang, harus difoto ulang.', 'Ya, buang', 'tombol-bahaya-penuh')) {
+      ANTRE.daftar = ANTRE.daftar.filter(function (x) { return x.status !== 'gagal'; });
+      await antreSimpan();
+      antreGambar();
+    }
+  });
+}
+
+window.addEventListener('online', function () { antreJalan(); });
+// Peringatan sebelum menutup atau memuat ulang halaman selama masih ada foto di antrean.
+window.addEventListener('beforeunload', function (e) { if (antreSisa()) { e.preventDefault(); e.returnValue = ''; return ''; } });
 
 /* ════════════════════════════════════════════════════════════
    FOTO KECIL (untuk daftar properti)
@@ -2837,7 +2995,9 @@ function layarBeranda(isi) {
   const aksi = el('div', { class: 'stat-aksi g-aksi' }, tombol('hanya-hp', 'keluar', 'Keluar', keluar));
   const lainLaptop = el('div', { class: 'g-lainlaptop hanya-laptop' }, tombol('tombol-kedua', 'perangkat', 'Keluar dari semua HP', keluarSemua));
 
-  isi.append(el('div', { class: 'beranda' }, kartuIngat, kartuUltah(), hero, cari, kisi, ringkas, kartuTerbaru, papan, lain, aksi, lainLaptop, infoKecepatan()));
+  isi.append(el('div', { class: 'beranda' }, kartuIngat, kartuUltah(), hero, cari, kisi, ringkas, kartuTerbaru, papan, lain, aksi, lainLaptop, infoKecepatan(),
+    // 5.16: nomor versi, supaya kelihatan apakah HP ini sudah memakai tampilan dan server terbaru.
+    el('p', { class: 'kecil redup info-versi', text: 'Tampilan versi ' + CONFIG.VERSI + ' · Server versi ' + ((S.data && S.data.versiPustaka) || '-') })));
 
   /** Perbarui tanpa menutup layar: data lama tetap tampil sampai data baru datang. */
   async function perbarui() {
@@ -3407,7 +3567,7 @@ function layarProperti(isi, p) {
     pr.sertifikat ? infoBaris('dokumen', 'Sertifikat', namaJenis(pr.sertifikat)) : null,
     pr.area ? infoBaris('pin', 'Area', pr.area) : null,
     komisiTeks(pr) ? infoBaris('perisai', 'Komisi (hanya untuk agen)', komisiTeks(pr)) : null,
-    pr.catatan ? infoBaris('catatan', 'Catatan', pr.catatan, 'pre-line') : null));
+    pr.catatan ? infoBaris('catatan', 'Deskripsi', pr.catatan, 'pre-line') : null));
 
   isi.append(el('div', { class: 'tumpuk jarak-atas' },
     k.peran === 'Penjual' && (pr.dijual || pr.disewakan) ? tombol('tombol-kedua', 'gambar', 'Buat gambar promo', function () { buka('promo', { id: pr.id_properti }); }) : null,
@@ -3918,7 +4078,7 @@ function layarSimpanFoto(isi, p) {
     const u = it._ui;
     if (!u) return;
     u.tanda.className = 'tanda-foto' + (it.tersimpan ? ' ok' : it.galat ? ' salah' : '');
-    u.tanda.textContent = it.tersimpan ? 'Tersimpan' : (it.galat || '');
+    u.tanda.textContent = it.tersimpan ? (it.antre ? 'Masuk antrean' : 'Tersimpan') : (it.galat || '');
     const kunciKartu = sibukSimpan || it.tersimpan || it.terkunci;
     u.sel.disabled = kunciKartu;
     u.judul.isian.disabled = kunciKartu;
@@ -4024,71 +4184,34 @@ function layarSimpanFoto(isi, p) {
     }
     salahTujuan.classList.add('tersembunyi');
     kunci(true);
-    await simpanFotoTertunda();
-    let dikirim = 0;
-    const total = sisa.length;
-    let putus = false;
-    for (let i = 0; i < sisa.length && !putus; i++) {
+    // 5.16: foto disiapkan (watermark, foto kecil) lalu masuk antrean; pengiriman jalan di belakang layar.
+    const masuk = [];
+    for (let i = 0; i < sisa.length; i++) {
       const it = sisa[i];
-      tampilProgres(i + 1, total, 'menyimpan');
-      it.terkunci = true;
-      tandai(it);
-      let gambarKirim = it.base64;
+      tampilProgres(i + 1, sisa.length, 'menyiapkan');
       const duaVersi = DOK_DUA_VERSI.indexOf(it.jenis) >= 0;
+      let gambar = it.base64, mini = it.mini || '';
       if (duaVersi) {
-        try { gambarKirim = await beriMarka(it.base64); } catch (e0) {
+        try {
+          gambar = await beriMarka(it.base64);
+          mini = await buatMini(base64KeBlob(gambar, 'image/jpeg'));   // foto kecil dari versi ber-watermark
+        } catch (e0) {
           // Lebih baik berhenti daripada menyimpan KTP, NPWP, atau Sertifikat tanpa watermark.
-          it.terkunci = false;
           it.galat = 'Watermark belum terpasang. Tekan Simpan lagi.';
           tandai(it);
           continue;
         }
       }
-      try {
-        const jw = await panggil('unggahDokumen', {
-          id_unggahan: it.idUnggahan, id_klien: f.id_klien,
-          id_properti: DOK_KLIEN.indexOf(it.jenis) >= 0 ? '' : f.tujuan,
-          jenis: it.jenis, judul: it.jenis === 'Lainnya' ? it.judul : '', gambar: gambarKirim,
-          gambar_asli: duaVersi ? it.base64 : ''
-        }, { batas: CONFIG.BATAS_WAKTU_UNGGAH_MS });
-        if (jw.ok) { berhasilSatu(it, jw.data.dokumen); dikirim++; continue; }
-        // Server menolak dengan jelas: foto ini belum tersimpan, boleh diubah dan dicoba lagi.
-        it.terkunci = false;
-        it.idUnggahan = idBaru('u');
-        it.galat = jw.pesan || 'Gagal tersimpan.';
-        tandai(it);
-      } catch (e) {
-        if (e instanceof GalatSesi) return;
-        // Koneksi putus: cek apakah foto ini sempat sampai (anti-ganda).
-        tampilProgres(i + 1, total, 'memeriksa');
-        try {
-          const jc = await panggil('cekUnggahan', { id_unggahan: it.idUnggahan });
-          if (jc.ok && jc.data.ditemukan) { berhasilSatu(it, jc.data.dokumen); dikirim++; continue; }
-          it.terkunci = false;
-          it.galat = 'Belum sampai ke server.';
-        } catch (e2) {
-          if (e2 instanceof GalatSesi) return;
-          it.galat = 'Hasil belum pasti. Tekan Simpan lagi; foto tidak akan tersimpan dobel.';
-          it.terkunci = true;   // jenis dan judul dikunci supaya kiriman ulang sama persis
-        }
-        tandai(it);
-        putus = true;
-      }
+      masuk.push({ it: it, data: {
+        idUnggahan: it.idUnggahan, id_klien: f.id_klien, id_properti: DOK_KLIEN.indexOf(it.jenis) >= 0 ? '' : f.tujuan,
+        jenis: it.jenis, judul: it.jenis === 'Lainnya' ? it.judul : '', gambar: gambar, asli: duaVersi ? it.base64 : '',
+        mini: mini, miniHp: it.jenis === 'Foto properti' ? it.mini : '' } });
     }
+    await antreTambah(masuk.map(function (x) { return x.data; }));
+    masuk.forEach(function (x) { x.it.tersimpan = true; x.it.antre = true; x.it.galat = ''; x.it.base64 = null; tandai(x.it); });
     kunci(false);
     await simpanFotoTertunda();
-    ringkasanAkhir(dikirim, total, putus);
-  }
-
-  function berhasilSatu(it, dok) {
-    if (S.data && !S.data.dokumen.some(function (d) { return d.id_dokumen === dok.id_dokumen; })) S.data.dokumen.push(dok);
-    if (dok.jenis === 'Foto properti' && it.mini) simpanMini(dok.id_dokumen, it.mini);
-    it.tersimpan = true;
-    it.terkunci = false;
-    it.galat = '';
-    it.base64 = null;   // lepaskan memori; foto sudah di server
-    tandai(it);
-    simpanFotoTertunda();
+    ringkasanAkhir(masuk.length, sisa.length, false);
   }
 
   function tampilProgres(n, total, keadaan) {
@@ -4097,7 +4220,7 @@ function layarSimpanFoto(isi, p) {
     const batang = el('span');
     batang.style.width = Math.round(((n - 1) / total) * 100) + '%';
     status.append(el('div', { class: 'kartu' },
-      el('p', { class: 'tebal', text: keadaan === 'memeriksa' ? 'Memeriksa ke server...' : 'Menyimpan... ' + n + ' dari ' + total }),
+      el('p', { class: 'tebal', text: keadaan === 'menyiapkan' ? 'Menyiapkan foto ' + n + ' dari ' + total + '...' : keadaan === 'memeriksa' ? 'Memeriksa ke server...' : 'Menyimpan... ' + n + ' dari ' + total }),
       el('div', { class: 'batang tentu' }, batang),
       el('p', { class: 'kecil redup', text: 'Jangan tutup aplikasi sampai selesai.' })));
     umumkan(keadaan === 'memeriksa' ? 'Memeriksa ke server' : 'Menyimpan foto ' + n + ' dari ' + total);
@@ -4111,12 +4234,12 @@ function layarSimpanFoto(isi, p) {
       tombolSimpan.classList.add('tersembunyi');
       tombolTambah.classList.add('tersembunyi');
       status.append(buatBanner({
-        jenis: 'sukses', tanpaTutup: true, judul: f.items.length > 1 ? f.items.length + ' foto berhasil tersimpan' : 'Berhasil tersimpan',
-        pesan: 'Untuk ' + k.nama
+        jenis: 'sukses', tanpaTutup: true, judul: dikirim + ' foto masuk antrean kirim',
+        pesan: 'Untuk ' + k.nama + '. Dikirim di belakang layar, boleh lanjut kerja. Lihat penanda di pojok bawah layar.'
       }), el('div', { class: 'tumpuk' },
         tombol('tombol-utama', 'kamera', 'Foto lagi', function () { lepasFoto(); simpanFotoTertunda(); history.back(); }),
         tombol('', 'centang', 'Selesai', function () { lepasFoto(); simpanFotoTertunda(); history.go(-2); })));
-      umumkan('Semua foto berhasil tersimpan');
+      umumkan('Semua foto masuk antrean kirim');
     } else if (putus) {
       status.append(buatBanner({
         jenis: 'waspada', tanpaTutup: true, judul: dikirim + ' dari ' + total + ' tersimpan',
@@ -4124,7 +4247,7 @@ function layarSimpanFoto(isi, p) {
       }));
     } else {
       status.append(buatBanner({
-        jenis: 'gagal', tanpaTutup: true, judul: dikirim + ' dari ' + total + ' tersimpan',
+        jenis: 'gagal', tanpaTutup: true, judul: dikirim + ' dari ' + total + ' masuk antrean kirim',
         pesan: 'Foto yang gagal ditandai merah. Perbaiki, lalu tekan Coba lagi.'
       }));
     }
@@ -5159,7 +5282,7 @@ function pesanWaListing(l) {
   // 5.7: ke sesama agen, perkenalkan diri lengkap dengan kantornya, bukan nama panggilan saja.
   const sapa = 'Halo' + (l.agen_nama ? ' ' + l.agen_nama : '') + ', saya ' + CONFIG.IDENTITAS_WA + '. ';
   if (l.tipe === 'dicari') return sapa + 'Soal yang dicari "' + l.nama + '": saya ada properti yang mungkin cocok. Boleh saya kirim infonya?';
-  return sapa + 'Listing "' + l.nama + '" masih tersedia? Saya ada klien yang tertarik.';
+  return sapa + 'Listing "' + l.nama + '" masih tersedia? Ada klien saya yang tertarik.';
 }
 
 /* ── Pencocokan listing dengan pembeli dan properti sendiri ── */
@@ -5381,12 +5504,24 @@ function wadahMiniListing(l) {
   const w = el('span', { class: 'listing-mini', 'aria-hidden': 'true' },
     n > 1 ? el('span', { class: 'listing-mini-n' }, ikon('gambar', 'ikon-mini'), el('span', { text: String(n) })) : null);
   if (MINI_LISTING[l.id_listing]) { isiMini(w, MINI_LISTING[l.id_listing]); return w; }
+  // 5.16: gambar kecil yang pernah dimuat disimpan di HP, jadi kartu langsung bergambar saat dibuka lagi.
+  dbAmbil('mini', kunciMiniListing(l)).then(function (src) {
+    if (typeof src !== 'string' || MINI_LISTING[l.id_listing]) return;
+    MINI_LISTING[l.id_listing] = src;
+    (ANTRE_MINI_LST.pasang[l.id_listing] || []).forEach(function (x) { isiMini(x, src); });
+    delete ANTRE_MINI_LST.pasang[l.id_listing];
+    ANTRE_MINI_LST.ids = ANTRE_MINI_LST.ids.filter(function (x) { return x !== l.id_listing; });
+  });
   (ANTRE_MINI_LST.pasang[l.id_listing] = ANTRE_MINI_LST.pasang[l.id_listing] || []).push(w);
   if (ANTRE_MINI_LST.ids.indexOf(l.id_listing) < 0) ANTRE_MINI_LST.ids.push(l.id_listing);
   clearTimeout(ANTRE_MINI_LST.jadwal);
   ANTRE_MINI_LST.jadwal = setTimeout(jalankanAntreMini, 150);
   return w;
 }
+
+function waktuSekarangTeks() { return new Date().toISOString(); }
+// shortcut: gambar kecil listing disimpan di HP tanpa batas jumlah (kecil, sekitar 20 KB); dikosongkan saat Keluar.
+function kunciMiniListing(l) { return 'L:' + l.id_listing + ':' + (l.diubah_pada || ''); }
 
 async function jalankanAntreMini() {
   while (ANTRE_MINI_LST.ids.length) {
@@ -5398,7 +5533,11 @@ async function jalankanAntreMini() {
     } catch (e) { /* kartu tetap tampil tanpa gambar */ }
     ids.forEach(function (id) {
       const m = hasil[id];
-      if (m) MINI_LISTING[id] = 'data:' + m.mime + ';base64,' + m.gambar;
+      if (m) {
+        MINI_LISTING[id] = 'data:' + m.mime + ';base64,' + m.gambar;
+        const ld = cariListing(id);
+        if (ld) dbTaruh('mini', kunciMiniListing(ld), MINI_LISTING[id]);
+      }
       (ANTRE_MINI_LST.pasang[id] || []).forEach(function (w) { if (m) isiMini(w, MINI_LISTING[id]); else w.remove(); });
       delete ANTRE_MINI_LST.pasang[id];
     });
@@ -5423,8 +5562,9 @@ function bagianGambarListing(l, wb) {
   const jumlah = function () { return jumlahGambarListing(l); };
   const catatJumlah = function (n) {
     l.gambar_n = n || '';
+    l.diubah_pada = waktuSekarangTeks();   // 5.16: kunci simpanan gambar di HP ikut berganti
     const d = cariListing(l.id_listing);
-    if (d) d.gambar_n = n || '';
+    if (d) { d.gambar_n = n || ''; d.diubah_pada = l.diubah_pada; }
     delete MINI_LISTING[l.id_listing];
   };
   const unduhSemua = function (files) {
@@ -5462,13 +5602,18 @@ function bagianGambarListing(l, wb) {
     if (tombolBagi) wadah.append(tombolBagi);
     wadah.append(masukan);
 
-    (async function () {
-      for (let i = 0; i < n; i++) {
+    // 5.16: semua gambar diminta bersamaan; yang sudah pernah dibuka diambil dari HP.
+    for (let i = 0; i < n; i++) (async function () {
+        const kunciHp = 'L:' + l.id_listing + ':' + i + ':' + (l.diubah_pada || '');   // berganti sendiri bila gambarnya diubah
         try {
-          const j = await panggil('ambilGambarListing', { id_listing: l.id_listing, nomor: i });
+          let b = await dbAmbil('foto', kunciHp);
+          let j = { ok: b instanceof Blob };
+          if (!j.ok) {
+            j = await panggil('ambilGambarListing', { id_listing: l.id_listing, nomor: i });
+            if (j.ok) { b = base64KeBlob(j.data.gambar, 'image/jpeg'); simpanFotoHp(kunciHp, b); }
+          }
           if (S.layar !== st) return;
           if (j.ok) {
-            const b = base64KeBlob(j.data.gambar, 'image/jpeg');
             blobs[i] = b;
             const u = URL.createObjectURL(b);
             kotak[i].img.src = u;
@@ -5479,7 +5624,6 @@ function bagianGambarListing(l, wb) {
           if (e instanceof GalatSesi) return;
           if (kotak[i]) kotak[i].k.classList.add('galat');
         }
-      }
     })();
   }
 
@@ -5537,7 +5681,8 @@ function bagianGambarListing(l, wb) {
     t.disabled = true;
     t.querySelector('span').textContent = 'Membuka menu...';
     try {
-      await navigator.share({ files: files });
+      // 5.16: judul + deskripsi listing ikut terkirim bersama gambarnya.
+      await navigator.share({ files: files, text: ['*' + (l.nama || 'Listing') + '*'].concat(poinDeskripsi(l.catatan).slice(1)).join('\n') });
     } catch (e) {
       if (!e || e.name !== 'AbortError') unduhSemua(files);
     } finally {
@@ -5713,7 +5858,8 @@ function layarFormListing(isi, p) {
 
   const komisi = bidangTeks('fLKomisi', 'Kalau terjual', 'Boleh kosong', v.komisi_kesepakatan, { autocomplete: 'off', maxlength: '80', placeholder: 'Contoh: 50:50' });
   const komisiSewa = bidangTeks('fLKomisiSewa', 'Kalau tersewa', 'Boleh kosong', v.komisi_sewa, { autocomplete: 'off', maxlength: '80', placeholder: 'Contoh: 1 bulan sewa' });
-  const catatan = bidangTeks('fLCatatan', 'Catatan', 'Boleh kosong', v.catatan, { maxlength: '1000' }, true);
+  const catatan = bidangTeks('fLCatatan', 'Deskripsi', 'Ikut dikirim saat Bagikan gambar', v.catatan, { maxlength: '1000', placeholder: '• Rumah hook\n• Dekat stasiun' }, true);   // 5.16: dulu Catatan
+  pasangPoin(catatan.isian);
   pasangRapi(catatan.isian, rapiKalimat_);
 
   // Gambar promo dari agen: hanya untuk listing baru; yang sudah ada diatur dari rincian listing.
@@ -5758,11 +5904,11 @@ function layarFormListing(isi, p) {
     el('div', { class: 'baris-2' }, lt.wadah, lb.wadah),
     el('div', { class: 'baris-2' }, pj.wadah, le.wadah),
     el('div', { class: 'baris-3' }, lantai.wadah, kt.wadah, km.wadah),
-    sert.wadah, sertTeks.wadah, hadap.wadah,
+    sert.wadah, sertTeks.wadah, hadap.wadah, catatan.wadah,   // 5.16: deskripsi pindah ke sini (dulu di bawah komisi)
     judulBagian('Agen yang memposting'), agenNama.wadah, agenKantor.wadah, agenHp.wadah,
     judulBagian('Bagi komisi untuk saya'),
     el('p', { class: 'kecil redup', text: 'Isi sesuai kesepakatan dengan agen. Jual dan sewa boleh beda.' }),
-    komisi.wadah, komisiSewa.wadah, catatan.wadah);
+    komisi.wadah, komisiSewa.wadah);
   if (blokGambar) isi.append(blokGambar);
   if (teksAsli) {
     isi.append(el('details', { class: 'lipat' },
@@ -6542,7 +6688,8 @@ function layarFormProperti(isi, p) {
         komisiJenisSewa.wadah, komisiPersenSewa.wadah, komisiRpSewa.wadah,
         el('p', { class: 'kecil redup catatan-komisi' }, ikon('perisai', 'ikon-mini'), 'Hanya untuk agen. Tidak pernah ikut dibagikan ke pembeli atau dicetak di PDF.'))));
 
-  const cat = bidangTeks('fCatProp', 'Catatan', 'Boleh kosong', ubah ? pr.catatan : '', { maxlength: '1000' }, true);
+  const cat = bidangTeks('fCatProp', 'Deskripsi', 'Ikut dikirim ke WhatsApp', ubah ? pr.catatan : '', { maxlength: '1000', placeholder: '• Rumah hook\n• Dekat tol' }, true);   // 5.16: dulu Catatan
+  pasangPoin(cat.isian);
   pasangRapi(cat.isian, rapiKalimat_);
   const tombolSimpan = tombol('tombol-utama', 'centang', 'Simpan', simpan);
 
@@ -6845,6 +6992,12 @@ function teksCobroke(pr) {
   return isi.join('\n');
 }
 
+/** 5.16: deskripsi jadi poin ke bawah. Dipecah per baris (Enter) dan per koma; koma di angka (2,5 km) tidak dipecah. */
+function poinDeskripsi(teks) {
+  const poin = String(teks || '').split(/\n|,(?!\d)|\s·\s/).map(function (x) { return x.replace(/^[\s•\-*]+/, '').trim(); }).filter(Boolean);
+  return poin.length ? ['*Deskripsi:*'].concat(poin.map(function (x) { return '• ' + x.charAt(0).toUpperCase() + x.slice(1); })) : [];
+}
+
 function teksPromosi(props, untuk) {
   const baris = [];
   // 5.6: pesan ini selalu ditujukan ke pembeli, bukan ke pemilik propertinya.
@@ -6880,6 +7033,8 @@ function teksPromosi(props, untuk) {
     if (pr.perabot) baris.push(pr.perabot);
     if (adaBU(pr)) baris.push('BU (penjual butuh uang)');
     if (pr.sertifikat) baris.push('Sertifikat ' + namaJenis(pr.sertifikat));
+    const dp = poinDeskripsi(pr.catatan);   // 5.16: deskripsi properti ikut dikirim, poin ke bawah
+    if (dp.length) baris.push.apply(baris, [''].concat(dp));
     baris.push('');
   });
   baris.push('Info dan jadwal survei hubungi\n' + CONFIG.IDENTITAS_WA + '\n' + CONFIG.NO_HP_PEMILIK);   // 5.15: + nomor HP
@@ -7027,21 +7182,24 @@ function layarBagikan(isi, p) {
     const nomor = ++urutanSiap;
     const dipilih = semuaFoto.filter(function (x) { return x.pilih; }).concat(dokTambahan.filter(function (x) { return x.pilih; }));
     const belum = dipilih.filter(function (x) { return !S.urlFoto.has(x.d.id_dokumen); });
+    bagianKirim = 0;
+    labelKirim(dipilih.length);
     tombolKirim.disabled = belum.length > 0;
-    for (let i = 0; i < belum.length; i++) {
-      if (nomor !== urutanSiap || S.layar !== st) return;
-      statusSiap.textContent = 'Menyiapkan foto ' + (i + 1) + ' dari ' + belum.length + '...';
-      try {
-        await ambilFotoBesar(belum[i].d.id_dokumen, 'bagikan');
-      } catch (e) {
-        if (e instanceof GalatSesi) return;
-        statusSiap.textContent = 'Foto belum bisa disiapkan. Periksa internet.';
-        tombolKirim.disabled = false;   // tetap bisa kirim; foto yang gagal tidak ikut
-        return;
+    // 5.16: diambil 3 sekaligus (foto yang sudah ada di HP langsung siap).
+    let selesai = 0, gagal = 0, iSiap = 0;
+    const pekerja = async function () {
+      while (iSiap < belum.length) {
+        const x = belum[iSiap++];
+        if (nomor !== urutanSiap || S.layar !== st) return;
+        try { await ambilFotoBesar(x.d.id_dokumen, 'bagikan'); } catch (e) { if (e instanceof GalatSesi) throw e; gagal++; }
+        selesai++;
+        if (nomor === urutanSiap) statusSiap.textContent = 'Menyiapkan foto ' + selesai + ' dari ' + belum.length + '...';
       }
-    }
-    if (nomor !== urutanSiap) return;
-    statusSiap.textContent = dipilih.length ? dipilih.length + ' foto siap dikirim.' : 'Tidak ada foto dipilih. Hanya keterangan yang dikirim.';
+    };
+    try { await Promise.all([pekerja(), pekerja(), pekerja()]); } catch (e) { return; }
+    if (nomor !== urutanSiap || S.layar !== st) return;
+    statusSiap.textContent = gagal ? gagal + ' foto belum bisa disiapkan (periksa internet). Foto lain tetap bisa dikirim.'
+      : dipilih.length ? dipilih.length + ' foto siap dikirim.' : 'Tidak ada foto dipilih. Hanya keterangan yang dikirim.';
     tombolKirim.disabled = false;
   }
 
@@ -7059,14 +7217,30 @@ function layarBagikan(isi, p) {
     try { if (navigator.clipboard) navigator.clipboard.writeText(teks.value).catch(function () { /* abaikan */ }); } catch (e) { /* abaikan */ }
   }
 
+  // 5.16: menu Bagikan di HP menolak lebih dari 10 file sekaligus, jadi dikirim per 10 (satu ketukan per bagian).
+  const PER_KIRIM = 10;
+  let bagianKirim = 0;
+  function labelKirim(n) {
+    const t = tombolKirim.querySelector('span');
+    const dari = bagianKirim * PER_KIRIM;
+    t.textContent = n > PER_KIRIM ? 'Kirim foto ' + (dari + 1) + '–' + Math.min(n, dari + PER_KIRIM) + ' dari ' + n + ' ke WhatsApp' : 'Kirim ke WhatsApp';
+  }
+
   function kirim() {
-    const files = berkasTerpilih();
+    const semua = berkasTerpilih();
+    const files = semua.slice(bagianKirim * PER_KIRIM, (bagianKirim + 1) * PER_KIRIM);
+    const pertama = bagianKirim === 0;
     salinKeClipboard();
     // Menu Bagikan HP harus dibuka langsung saat tombol ditekan (tanpa menunggu apa pun).
     if (navigator.share && (!files.length || (navigator.canShare && navigator.canShare({ files: files })))) {
-      const data = files.length ? { files: files, text: teks.value } : { text: teks.value };
+      const data = files.length ? (pertama ? { files: files, text: teks.value } : { files: files }) : { text: teks.value };
       navigator.share(data).then(function () {
-        tampilBanner(wb, { jenis: 'sukses', judul: 'Menu Bagikan sudah dibuka', pesan: 'Keterangan juga sudah disalin. Bila tidak ikut terkirim di WhatsApp, tekan lama kolom pesan lalu Tempel.' });
+        const lanjut = (bagianKirim + 1) * PER_KIRIM < semua.length;
+        if (lanjut) { bagianKirim++; labelKirim(semua.length); }
+        else if (semua.length > PER_KIRIM) { bagianKirim = 0; labelKirim(semua.length); }
+        tampilBanner(wb, lanjut
+          ? { jenis: 'info', judul: 'Bagian ' + bagianKirim + ' sudah dibuka', pesan: 'Setelah terkirim, tekan tombol Kirim lagi untuk foto berikutnya.' }
+          : { jenis: 'sukses', judul: 'Menu Bagikan sudah dibuka', pesan: 'Keterangan juga sudah disalin. Bila tidak ikut terkirim di WhatsApp, tekan lama kolom pesan lalu Tempel.' });
       }).catch(function (e) {
         if (e && e.name === 'AbortError') return;
         cadanganKirim(files);
@@ -7314,6 +7488,12 @@ function mulai() {
     // Tidak ada tiket yang sah (misalnya sudah lewat 14 hari): sisa foto di HP ikut dibuang.
     dbBuang('kv', 'foto');
     dbKosongkan('mini');
+    dbKosongkan('foto');
+    // Sama dengan foto tertunda: dibuang hanya saat Keluar (sudah dikonfirmasi) atau sesi berakhir (diberi tahu).
+    clearTimeout(ANTRE.ulang);
+    ANTRE.daftar = [];
+    dbBuang('kv', 'antre');
+    antreGambar();
     history.replaceState({ nama: 'masuk', param: {} }, '', '#masuk');
     tampilkan({ nama: 'masuk', param: {} });
   }
