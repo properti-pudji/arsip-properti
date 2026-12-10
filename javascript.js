@@ -1,5 +1,6 @@
 /* ============================================================
    ARSIP PROPERTI — Logika tampilan (javascript.js)
+   Versi 5.18 — 10 Desember 2026. Butuh Code.gs 3.7. Baru: gambar dari agen di Listing bisa sampai 7 (dikecilkan 1280 px, kualitas 0,75 supaya ringan; dimuat 2 sekaligus, yang sudah pernah dibuka diambil dari HP).
    Versi 5.16 — 9 Desember 2026. Cocok dengan Code.gs 3.6 (tetap jalan di 3.5). Baru: foto dikirim lewat antrean di belakang layar (layar tidak terkunci, penanda di pojok bawah, gagal tidak hilang, tanpa dobel, peringatan sebelum menutup halaman); foto properti disimpan di HP supaya tidak diambil ulang; foto disiapkan 3 sekaligus; kirim ke WhatsApp per 10 foto (tidak lagi jatuh ke unduhan); foto kecil disimpan di server. Sebelumnya (5.15): nomor HP Puji Tan di penutup pesan WA (ke pembeli dan ke rekan agen). Sebelumnya (5.14): isian Perabot (Furnished / Semi furnished / Unfurnished) di properti dan di kebutuhan pembeli; ikut di detail, pesan WA, banner; pencocokan tidak kaku (beda perabot tetap muncul, diberi keterangan). Sebelumnya (5.13): gaya gambar jadi 3 (Banner, Watermark logo samar 25%, Polos) dan pilihan Kirim ke (Pembeli / Rekan agen) yang ikut gaya tapi bisa diganti, plus kotak Pesan yang ikut terkirim. Sebelumnya (5.12): gaya gambar promo jadi Banner Gading Pro dan Polos (untuk agen lain, tanpa tulisan, 4:5, pesan WA untuk rekan agen tanpa data penjual); Watermark lama dihapus. Sebelumnya (5.11): kotak penampil foto tingginya tetap (tombol tidak naik-turun) dan geser foto lebih ringan (foto kecil tampil dulu, foto tajam hanya untuk yang sedang dilihat). Sebelumnya (5.10): dokumen PDF (SHM, PBB, dll.) bisa diunggah, diubah jadi gambar per halaman di HP. Butuh file pdfjs.js dan pdfjs.worker.js di GitHub. Sebelumnya (5.9): foto di rincian properti bisa digeser kiri-kanan. Sebelumnya (5.8): nama agen seragam jadi "Puji Tan" di seluruh aplikasi, sapaan umum jadi "Semangat pagi investor properti!", dan pesan ke agen lain memakai nama dan kantor lengkap. Sebelumnya (5.6): sapaan pesan WhatsApp diperbaiki (gambar promo tidak lagi menyapa penjual) dan foto dikecilkan ke 1280 px supaya unggah lebih ringan. Sebelumnya (5.5): peringatan listing kembar saat menempel dari WhatsApp (tampil di layar yang sama, tanpa pindah halaman). Sebelumnya (5.4): komisi jual dan sewa dipisah di Listing dan di properti klien; foto properti tidak lagi diberi watermark; kolom Kota menerima nama kecamatan; watermark KTP/NPWP/Sertifikat jadi satu baris tulisan besar tanpa nama. Sebelumnya (5.3): gambar promo agen di menu Listing (maks 3, tanpa watermark) dan gaya gambar "Banner Gading Pro" di layar promo. Sebelumnya (5.1): data lama (arsip) tetap muncul di pencarian dengan label Arsip;
    daftar panjang tampil bertahap saat digulir; Listing punya panjang x lebar, keterangan tambahan masuk ke catatan,
    umur listing; baris kecil di Beranda yang menunjukkan ukuran dan lama muat data.
@@ -96,8 +97,8 @@ const CONFIG = {
   IDENTITAS_WA: 'Puji Tan - GP Kemang',   // cara memperkenalkan diri ke agen atau broker lain
   SEBUTAN_PEMBELI: 'investor properti',   // dipakai kalau pesannya tidak ditujukan ke satu orang tertentu
   FOTO_PER_HALAMAN: 6,        // foto per halaman di layar Bagikan (2 kolom x 3 baris)
-  VERSI: '5.17',              // versi tampilan, tampil di paling bawah Beranda (naikkan setiap revisi)
-  VERSI_SERVER_MIN: '3.1'     // versi Code.gs yang dibutuhkan tampilan ini
+  VERSI: '5.18',              // versi tampilan, tampil di paling bawah Beranda (naikkan setiap revisi)
+  VERSI_SERVER_MIN: '3.7'     // versi Code.gs yang dibutuhkan tampilan ini
 };
 
 /* ── Daftar tetap ─────────────────────────────────────────── */
@@ -5487,7 +5488,8 @@ function kartuListingCocok(k) {
 
 /* ── Gambar promo listing (dari agen lain; dipakai apa adanya, tanpa watermark) ── */
 
-const GAMBAR_LISTING_MAKS = 3;
+const GAMBAR_LISTING_MAKS = 7;      // 5.18: dari 3 jadi 7 (harus sama dengan LISTING_GAMBAR_MAKS di Code.gs)
+const GAMBAR_LISTING_MUTU = 0.75;   // 5.18: kualitas JPEG gambar listing (dulu 0,82), supaya 7 gambar tetap ringan
 const MINI_LISTING = {};            // kode listing -> gambar kecil (data:...) untuk kartu
 const ANTRE_MINI_LST = { ids: [], pasang: {}, jadwal: 0 };
 
@@ -5613,8 +5615,9 @@ function bagianGambarListing(l, wb) {
     if (tombolBagi) wadah.append(tombolBagi);
     wadah.append(masukan);
 
-    // 5.16: semua gambar diminta bersamaan; yang sudah pernah dibuka diambil dari HP.
-    for (let i = 0; i < n; i++) (async function () {
+    // 5.18: gambar diminta 2 sekaligus (bukan 7 bersamaan) supaya HP dan server tidak berat; yang sudah pernah dibuka diambil dari HP.
+    let berikut = 0;
+    const muatSatu = async function () { while (berikut < n) { const i = berikut++; await (async function () {
         const kunciHp = 'L:' + l.id_listing + ':' + i + ':' + (l.diubah_pada || '');   // berganti sendiri bila gambarnya diubah
         try {
           let b = await dbAmbil('foto', kunciHp);
@@ -5635,7 +5638,8 @@ function bagianGambarListing(l, wb) {
           if (e instanceof GalatSesi) return;
           if (kotak[i]) kotak[i].k.classList.add('galat');
         }
-    })();
+    })(); if (S.layar !== st) return; } };
+    muatSatu(); muatSatu();
   }
 
   async function tambah(daftarFile) {
@@ -5648,7 +5652,7 @@ function bagianGambarListing(l, wb) {
       for (let i = 0; i < file.length; i++) {
         ubahTeksMemuat('Mengunggah gambar ' + (i + 1) + ' dari ' + file.length + '...');
         try {
-          const h = await kecilkanGambar(file[i], CONFIG.FOTO_SISI_MAKS, 0.82);
+          const h = await kecilkanGambar(file[i], CONFIG.FOTO_SISI_MAKS, GAMBAR_LISTING_MUTU);
           const j = await panggil('unggahGambarListing', { id_listing: l.id_listing, nomor: jumlah(), gambar: await blobKeBase64(h.blob) });
           if (j.ok) catatJumlah(j.data.gambar_n); else gagal++;
         } catch (e) {
@@ -5904,7 +5908,7 @@ function layarFormListing(isi, p) {
       let gagal = 0;
       for (let i = 0; i < file.length; i++) {
         try {
-          const h = await kecilkanGambar(file[i], CONFIG.FOTO_SISI_MAKS, 0.82);
+          const h = await kecilkanGambar(file[i], CONFIG.FOTO_SISI_MAKS, GAMBAR_LISTING_MUTU);
           gambarBaru.push({ blob: h.blob, url: URL.createObjectURL(h.blob) });
         } catch (e) { gagal++; }
       }
