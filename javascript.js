@@ -1,5 +1,6 @@
 /* ============================================================
    ARSIP PROPERTI — Logika tampilan (javascript.js)
+   Versi 5.25 — 24 Desember 2026. Butuh Code.gs 4.1. Baru: logo Gading Pro (gaya Watermark Properti dan Listing) pindah ke tepat tengah foto supaya tidak terpotong di situs iklan; foto properti di Cetak PDF ikut berlogo di tengah. Transparan tetap 25%.
    Versi 5.24 — 13 Desember 2026. Baru: gambar Listing bisa dipilih satu per satu: centang Kirim (yang tidak dicentang tidak ikut terkirim) dan tombol Banner per gambar, plus Banner semua / Lepas semua.
    Versi 5.23 — 13 Desember 2026. Butuh Code.gs 4.0. Baru: gaya gambar Listing jadi Banner / Watermark / Polos (awal Polos, dipilih saat kirim; Banner di gambar pertama atau semua), disiapkan di belakang layar 2 sekaligus; menu Pesan penutup (4 kotak: Klien ke Pembeli, Klien ke Rekan agen, Listing Stok, Listing Dicari) yang bisa diubah sendiri, disimpan di server.
    Versi 5.22 — 11 Desember 2026. Butuh Code.gs 3.9. Baru: harga promo (harga coret) di Listing Stok: isian di formulir, harga lama dicoret di daftar/rincian, dan di pesan WA ~harga lama~ *harga promo*.
@@ -103,8 +104,8 @@ const CONFIG = {
   IDENTITAS_WA: 'Puji Tan - GP Kemang',   // cara memperkenalkan diri ke agen atau broker lain
   SEBUTAN_PEMBELI: 'investor properti',   // dipakai kalau pesannya tidak ditujukan ke satu orang tertentu
   FOTO_PER_HALAMAN: 6,        // foto per halaman di layar Bagikan (2 kolom x 3 baris)
-  VERSI: '5.24',              // versi tampilan, tampil di paling bawah Beranda (naikkan setiap revisi)
-  VERSI_SERVER_MIN: '4.0'     // versi Code.gs yang dibutuhkan tampilan ini
+  VERSI: '5.25',              // versi tampilan, tampil di paling bawah Beranda (naikkan setiap revisi)
+  VERSI_SERVER_MIN: '4.1'     // versi Code.gs yang dibutuhkan tampilan ini
 };
 
 /* ── Daftar tetap ─────────────────────────────────────────── */
@@ -1865,9 +1866,9 @@ async function buatGambarPromo(pr, idFoto, pilih) {
   img.src = x.url; await img.decode();
   const sk = Math.max(W / img.naturalWidth, H / img.naturalHeight), dw = img.naturalWidth * sk, dh = img.naturalHeight * sk;
   c.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
-  // 5.13: gaya Watermark: logo Gading Pro samar (25%), agak ke dalam dari pojok kanan bawah supaya tidak mudah dipotong.
+  // 5.25: gaya Watermark: logo Gading Pro samar (25%), tepat di tengah supaya tidak terpotong di situs iklan.
   if (pilih.gaya === 'watermark') {
-    try { const lg = await muatAset('logo-banner.png'); c.globalAlpha = 0.25; c.drawImage(lg, W - 430, H - 360, 260, 130); c.globalAlpha = 1; } catch (e) { /* logo tidak termuat: tetap dibuat */ }
+    try { await tempelLogoTengah(c, W, H, 260); } catch (e) { /* logo tidak termuat: tetap dibuat */ }
   }
   const blob = await new Promise(function (ok, gagal) { kanvas.toBlob(function (bl) { bl ? ok(bl) : gagal(new Error('kanvas')); }, 'image/jpeg', 0.9); });
   kanvas.width = 0; kanvas.height = 0;
@@ -5544,17 +5545,26 @@ function propDariListing(l) {
     luas_tanah: l.luas_tanah, luas_bangunan: l.luas_bangunan, kamar_tidur: l.kamar_tidur, kamar_mandi: l.kamar_mandi,
     menghadap: l.menghadap, sertifikat: l.sertifikat, carport: '', listrik_va: '', perabot: l.perabot || '' };
 }
-/** 5.19: tempel logo Gading Pro samar (25%, tanpa nama) di kanan bawah, ukuran ikut lebar gambar. Gagal = gambar asli. */
+/** 5.25: logo Gading Pro samar (25%) tepat di tengah kanvas W x H, selebar lw. Dipakai Properti, Listing, dan PDF. */
+async function tempelLogoTengah(c, W, H, lw) {
+  const lg = await muatAset('logo-banner.png'), lh = Math.round(lw * lg.height / lg.width);
+  c.globalAlpha = 0.25; c.drawImage(lg, Math.round((W - lw) / 2), Math.round((H - lh) / 2), lw, lh); c.globalAlpha = 1;
+}
+/** 5.25: foto (Blob) + logo di tengah selebar 24% foto. sisi = sisi terpanjang hasil (kosong = tetap). Gagal = error. */
+async function fotoBerlogo(b, sisi, mutu) {
+  const g = await createImageBitmap(b), sk = sisi ? Math.min(1, sisi / Math.max(g.width, g.height)) : 1;
+  const c = document.createElement('canvas'), W = c.width = Math.round(g.width * sk), H = c.height = Math.round(g.height * sk);
+  const x = c.getContext('2d'); x.drawImage(g, 0, 0, W, H);
+  if (g.close) g.close();
+  await tempelLogoTengah(x, W, H, Math.round(W * 0.24));
+  const h = await new Promise(function (ok) { c.toBlob(ok, 'image/jpeg', mutu); });
+  c.width = c.height = 0;
+  if (!h) throw new Error('kanvas');
+  return h;
+}
+/** 5.19: gambar Listing berlogo. Gagal = gambar asli. */
 async function markaLogoListing(b) {
-  try {
-    const g = await createImageBitmap(b), lg = await muatAset('logo-banner.png');
-    const c = document.createElement('canvas'); c.width = g.width; c.height = g.height;
-    const x = c.getContext('2d'); x.drawImage(g, 0, 0);
-    const lw = Math.round(g.width * 0.24), lh = Math.round(lw * lg.height / lg.width), m = Math.round(g.width * 0.06);
-    x.globalAlpha = 0.25; x.drawImage(lg, g.width - lw - m, g.height - lh - m, lw, lh); x.globalAlpha = 1;
-    if (g.close) g.close();
-    return await new Promise(function (ok) { c.toBlob(function (h) { ok(h || b); }, 'image/jpeg', 0.85); });
-  } catch (e) { return b; }
+  try { return await fotoBerlogo(b, 0, 0.85); } catch (e) { return b; }
 }   // 5.18: kualitas JPEG gambar listing (dulu 0,82), supaya 7 gambar tetap ringan
 const MINI_LISTING = {};            // kode listing -> gambar kecil (data:...) untuk kartu
 const ANTRE_MINI_LST = { ids: [], pasang: {}, jadwal: 0 };
@@ -6984,6 +6994,26 @@ function kotakCentang(judul, sub, nilai, saatUbah) {
   return b;
 }
 
+/** 5.25: foto properti untuk PDF: dikecilkan ke 900 px dan diberi logo di HP, 3 sekaligus. Yang gagal dilewati (server memakai foto biasa dan menghitungnya). */
+async function siapkanFotoPdf(ids, kabar) {
+  const hasil = {}, antre = ids.slice();
+  let n = 0, huruf = 0;
+  kabar(0, ids.length);
+  async function kerja() {
+    while (antre.length) {
+      const id = antre.shift();
+      try {
+        const s = await blobKeBase64(await fotoBerlogo((await ambilFotoBanner(id)).blob, 900, 0.75));
+        // shortcut: kiriman dibatasi 10 juta huruf (batas server 12 juta); 30 foto biasanya jauh di bawahnya.
+        if (huruf + s.length <= 1e7) { huruf += s.length; hasil[id] = s; }
+      } catch (e) { if (e instanceof GalatSesi) throw e; }
+      kabar(++n, ids.length);
+    }
+  }
+  await Promise.all([kerja(), kerja(), kerja()]);
+  return hasil;
+}
+
 function layarCetak(isi, p) {
   const k = cariKlien(p.id_klien);
   if (!k) return tidakAda();
@@ -7062,7 +7092,17 @@ function layarCetak(isi, p) {
     lepasPdf();
     tampilMemuat('Sedang membuat PDF. Bisa sampai 1 atau 2 menit. Jangan tutup aplikasi.');
     try {
-      const j = await panggil('buatPdf', { id_klien: k.id_klien, dataDiri: pilih.dataDiri, daftarProperti: pilih.daftarProperti, fotoDokumen: pilih.fotoDokumen && jenisDipilih.size > 0, jenisDokumen: Array.from(jenisDipilih) }, { batas: CONFIG.BATAS_WAKTU_PDF_MS });
+      const minta = { id_klien: k.id_klien, dataDiri: pilih.dataDiri, daftarProperti: pilih.daftarProperti, fotoDokumen: pilih.fotoDokumen && jenisDipilih.size > 0, jenisDokumen: Array.from(jenisDipilih) };
+      if (minta.fotoDokumen && jenisDipilih.has('Foto properti')) {
+        const dj = await panggil('buatPdf', Object.assign({ hanyaDaftar: true }, minta));
+        if (!dj.ok) { tutupMemuat(); if (S.layar === st) tampilBanner(wb, { jenis: 'gagal', judul: 'PDF gagal dibuat', pesan: dj.pesan }); return; }
+        minta.fotoLogo = await siapkanFotoPdf(dj.data.fotoProperti || [], function (n, total) {
+          if (S.layar === st) ubahTeksMemuat('Memasang logo di foto (' + n + ' dari ' + total + ')...');
+        });
+        if (S.layar !== st) { tutupMemuat(); return; }
+        ubahTeksMemuat('Sedang membuat PDF. Bisa sampai 1 atau 2 menit. Jangan tutup aplikasi.');
+      }
+      const j = await panggil('buatPdf', minta, { batas: CONFIG.BATAS_WAKTU_PDF_MS });
       tutupMemuat();
       if (S.layar !== st) return;
       if (!j.ok) { tampilBanner(wb, { jenis: 'gagal', judul: 'PDF gagal dibuat', pesan: j.pesan }); return; }
@@ -7072,7 +7112,8 @@ function layarCetak(isi, p) {
         buatBanner({
           jenis: 'sukses', tanpaTutup: true, judul: 'PDF siap',
           pesan: j.data.namaFile + ' · ' + j.data.jumlahFoto + ' foto' +
-            (j.data.terpotong ? '. ' + j.data.terpotong + ' foto tidak dimuat karena batas ' + CONFIG.PDF_MAKS_FOTO + ' foto.' : '')
+            (j.data.terpotong ? '. ' + j.data.terpotong + ' foto tidak dimuat karena batas ' + CONFIG.PDF_MAKS_FOTO + ' foto.' : '') +
+            (j.data.tanpaLogo ? '. ' + j.data.tanpaLogo + ' foto belum berlogo karena gagal disiapkan. Coba Buat PDF lagi.' : '')
         }),
         tombol('tombol-utama', 'unduh', 'Unduh PDF', unduh),
         tombol('', 'bagikan', 'Kirim atau Cetak', bagikan),
