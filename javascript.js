@@ -1,5 +1,8 @@
 /* ============================================================
    ARSIP PROPERTI — Logika tampilan (javascript.js)
+   Versi 5.28 — 29 Desember 2026. Tetap Code.gs 4.1. Baru: di Gambar Promo semua foto langsung tercentang; lebih dari 10 otomatis dibagi 1–10, 11–20, dst. dengan penanda bagian; tombol Pilih semua dan Kosongkan; bagian pertama bisa dikirim sambil sisanya disiapkan.
+   Versi 5.27 — 29 Desember 2026. Tetap Code.gs 4.1. Baru: Gambar Promo lebih dari 10 dikirim bertahap per 10 (dulu HP menolak lalu diam-diam mengunduh); bila menu Bagikan tidak bisa dibuka, diberi tahu dulu; nama file unduhan selalu beda (tanggal dan jam).
+   Versi 5.26 — 24 Desember 2026. Tetap Code.gs 4.1. Baru: PBB yang dibagikan ke pembeli diberi tulisan samar GADING PRO (dipasang di HP saat kirim, PBB lama ikut; file tersimpan tetap bersih).
    Versi 5.25 — 24 Desember 2026. Butuh Code.gs 4.1. Baru: logo Gading Pro (gaya Watermark Properti dan Listing) pindah ke tepat tengah foto supaya tidak terpotong di situs iklan; foto properti di Cetak PDF ikut berlogo di tengah. Transparan tetap 25%.
    Versi 5.24 — 13 Desember 2026. Baru: gambar Listing bisa dipilih satu per satu: centang Kirim (yang tidak dicentang tidak ikut terkirim) dan tombol Banner per gambar, plus Banner semua / Lepas semua.
    Versi 5.23 — 13 Desember 2026. Butuh Code.gs 4.0. Baru: gaya gambar Listing jadi Banner / Watermark / Polos (awal Polos, dipilih saat kirim; Banner di gambar pertama atau semua), disiapkan di belakang layar 2 sekaligus; menu Pesan penutup (4 kotak: Klien ke Pembeli, Klien ke Rekan agen, Listing Stok, Listing Dicari) yang bisa diubah sendiri, disimpan di server.
@@ -104,7 +107,7 @@ const CONFIG = {
   IDENTITAS_WA: 'Puji Tan - GP Kemang',   // cara memperkenalkan diri ke agen atau broker lain
   SEBUTAN_PEMBELI: 'investor properti',   // dipakai kalau pesannya tidak ditujukan ke satu orang tertentu
   FOTO_PER_HALAMAN: 6,        // foto per halaman di layar Bagikan (2 kolom x 3 baris)
-  VERSI: '5.25',              // versi tampilan, tampil di paling bawah Beranda (naikkan setiap revisi)
+  VERSI: '5.28',              // versi tampilan, tampil di paling bawah Beranda (naikkan setiap revisi)
   VERSI_SERVER_MIN: '4.1'     // versi Code.gs yang dibutuhkan tampilan ini
 };
 
@@ -1450,6 +1453,15 @@ async function simpanFotoHp(id, blob) {
   dbTaruh('foto', id, blob);
 }
 
+/** 5.26: PBB tersimpan polos, jadi saat dibagikan diberi tulisan GADING PRO. Yang punya versi asli sudah bertulisan. */
+function kunciBagikan(d) { return (d.jenis === 'PBB' && !d.ada_asli ? 'marka:' : '') + d.id_dokumen; }
+async function siapkanBagikan(d) {
+  const x = await ambilFotoBesar(d.id_dokumen, 'bagikan'), k = kunciBagikan(d);
+  if (k === d.id_dokumen || S.urlFoto.has(k)) return;
+  const blob = base64KeBlob(await beriMarka(await blobKeBase64(x.blob)), 'image/jpeg');
+  S.urlFoto.set(k, { url: URL.createObjectURL(blob), blob: blob });
+}
+
 /**
  * Bahan foto untuk gambar banner: foto asli tanpa watermark bila ada (banner sudah berlogo dan bernomor sendiri).
  * Foto lama yang tidak punya versi asli, atau bila gagal dibuka, memakai foto ber-watermark seperti biasa.
@@ -2073,7 +2085,7 @@ function layarPromo(isi, p) {
   const st = S.layar;
   const fotos = fotoProperti(pr);
   const dipilih = {};
-  if (fotos[0]) dipilih[fotos[0].id_dokumen] = true;
+  fotos.forEach(function (f) { dipilih[f.id_dokumen] = true; });   // 5.28: semua langsung tercentang
   const pilih = { harga: true, spek: true, agen: true, gaya: gayaPromoAwal() };
   pilih.ke = pilih.gaya === 'polos' ? 'rekan' : 'pembeli';   // 5.13: kirim ke siapa (ikut gaya, boleh diganti)
   const kotakPesan = el('p', { class: 'kotak-pesan-wa' });
@@ -2081,7 +2093,12 @@ function layarPromo(isi, p) {
   const tampilPesan = function () { kotakPesan.textContent = isiPesan(); };
   const grupKe = grupPilihan('2. Kirim ke', 'Ikut menyesuaikan gaya, boleh diganti sendiri', [{ nilai: 'pembeli', label: 'Pembeli' }, { nilai: 'rekan', label: 'Rekan agen' }], pilih.ke, function (v) { pilih.ke = v; tampilPesan(); });
   let hasil = [];          // { nama, blob, url }
-  let nomor = 0;
+  let nomor = 0, bagian = 0, total = 0;   // total = jumlah foto tercentang; hasil = yang sudah siap
+  const jadi = {};         // 5.28: gambar yang sudah dibuat, supaya ganti centang tidak membuat ulang semuanya
+  const jejak = el('div', { class: 'jejak-kirim' });
+  let membuka = false;     // menu Bagikan sedang dibuka
+  const PER_BAGI = 10;     // 5.27: menu Bagikan di HP menolak lebih dari 10 file, jadi dikirim per 10
+  const wb = el('div');
 
   const catatan = el('p', { class: 'kecil redup', 'aria-live': 'polite' });
   const kisiFoto = el('div', { class: 'grid-foto-promo' });
@@ -2104,8 +2121,15 @@ function layarPromo(isi, p) {
     urlFoto(f.id_dokumen).then(function (u) { if (S.layar === st) img.src = u; }).catch(function () { /* foto tidak termuat: kotak tetap bisa dicentang */ });
   });
 
+  function centangSemua(v) {
+    fotos.forEach(function (f, i) { dipilih[f.id_dokumen] = v; kisiFoto.children[i].setAttribute('aria-pressed', v ? 'true' : 'false'); });
+    segarkan();
+  }
   isi.append(
-    el('div', { class: 'bidang' }, el('span', { class: 'label', text: 'Pilih foto' }), el('span', { class: 'keterangan', text: 'Boleh lebih dari satu. Tiap foto jadi satu gambar.' })),
+    el('div', { class: 'bidang' }, el('span', { class: 'label', text: 'Pilih foto' }), el('span', { class: 'keterangan', text: 'Semua sudah tercentang. Ketuk foto yang tidak mau dikirim.' }),
+      fotos.length > 1 ? el('span', { class: 'aksi-mini' },
+        el('button', { type: 'button', class: 'tautan', onclick: function () { centangSemua(true); } }, el('span', { text: 'Pilih semua' })),
+        el('button', { type: 'button', class: 'tautan', onclick: function () { centangSemua(false); } }, el('span', { text: 'Kosongkan' }))) : null),
     fotos.length ? kisiFoto : el('p', { class: 'kecil redup', text: 'Belum ada foto properti. Tambahkan foto dulu.' }),
     el('div', { class: 'jarak-atas' }, grupPilihan('1. Gaya gambar', '', [{ nilai: 'banner', label: 'Banner' }, { nilai: 'watermark', label: 'Watermark' }, { nilai: 'polos', label: 'Polos' }], pilih.gaya, function (g) {
       pilih.gaya = g;
@@ -2116,12 +2140,24 @@ function layarPromo(isi, p) {
     grupKe.wadah,
     wadahTulisan,
     el('div', { class: 'bidang' }, el('span', { class: 'label', text: 'Pesan yang ikut terkirim' }), kotakPesan),
-    catatan, wadahHasil,
-    el('div', { class: 'tumpuk jarak-atas' }, tombolBagi, tombolUnduh));
+    catatan, wadahHasil, wb,
+    el('div', { class: 'tumpuk jarak-atas' }, tombolBagi, jejak, tombolUnduh));
 
-  function sibuk(t, aktif, teksSibuk, teksBiasa) {
-    t.disabled = aktif;
-    t.querySelector('span').textContent = aktif ? teksSibuk : teksBiasa;
+  function akhirBagian() { return Math.min(total, (bagian + 1) * PER_BAGI); }
+  function labelBagi() {
+    const dari = bagian * PER_BAGI + 1, sampai = akhirBagian();
+    return total <= PER_BAGI ? 'Bagikan ke WhatsApp' : 'Kirim gambar ' + (dari === sampai ? dari : dari + '–' + sampai) + ' dari ' + total;
+  }
+  /** Tombol kirim hidup begitu gambar bagian ini siap, tanpa menunggu bagian berikutnya. */
+  function aturBagi(teks) {
+    const siap = total > 0 && hasil.length >= akhirBagian();
+    tombolBagi.disabled = !!teks || !siap;
+    tombolBagi.querySelector('span').textContent = teks || (siap || !total ? labelBagi() : 'Menyiapkan gambar ' + hasil.length + ' dari ' + akhirBagian() + '...');
+    kosongkan(jejak);
+    for (let b = 0; total > PER_BAGI && b * PER_BAGI < total; b++) {
+      const dari = b * PER_BAGI + 1, sampai = Math.min(total, dari + PER_BAGI - 1);
+      jejak.append(el('span', { class: 'jejak' + (b < bagian ? ' sudah' : b === bagian ? ' kini' : ''), text: (dari === sampai ? dari : dari + '–' + sampai) + (b < bagian ? ' ✓' : '') }));
+    }
   }
 
   async function segarkan() {
@@ -2129,30 +2165,34 @@ function layarPromo(isi, p) {
     // Polos: tidak ada tulisan di gambar, jadi pilihan tulisan disembunyikan.
     wadahTulisan.hidden = pilih.gaya !== 'banner';
     tampilPesan();
+    bagian = 0;
+    kosongkan(wb);
     if (!wadahTulisan.firstChild) wadahTulisan.append(el('span', { class: 'label', text: 'Tulisan yang tampil' }), tandaHarga, tandaSpek, tandaAgen);
     const terpilih = fotos.filter(function (f) { return dipilih[f.id_dokumen]; });
-    tombolBagi.disabled = true;
+    const gaya = Object.assign({}, pilih), kunci = [gaya.gaya, gaya.harga, gaya.spek, gaya.agen].join('|') + '|';
+    hasil.forEach(function (h) { URL.revokeObjectURL(h.url); });
+    hasil = [];
+    total = terpilih.length;
+    kosongkan(wadahHasil);
     tombolUnduh.disabled = true;
-    if (!terpilih.length) {
-      hasil.forEach(function (h) { URL.revokeObjectURL(h.url); });
-      hasil = [];
-      kosongkan(wadahHasil);
-      catatan.textContent = 'Centang minimal satu foto.';
-      return;
-    }
-    catatan.textContent = 'Menyiapkan ' + terpilih.length + ' gambar...';
-    const baru = [];
-    BANNER_INFO.lama = 0; BANNER_INFO.gagal = 0; BANNER_INFO.pesan = '';
+    aturBagi();
+    if (!total) { catatan.textContent = 'Centang minimal satu foto.'; return; }
+    let lama = 0, gagal = 0;
     try {
-      for (let i = 0; i < terpilih.length; i++) {
-        const b = await buatGambarPromo(pr, terpilih[i].id_dokumen, pilih);
-        if (ke !== nomor || S.layar !== st) { baru.forEach(function (h) { URL.revokeObjectURL(h.url); }); return; }
-        baru.push({ nama: namaFilePromo(pr, terpilih.length > 1 ? i + 1 : 0), blob: b, url: URL.createObjectURL(b) });
+      for (let i = 0; i < total; i++) {
+        const k = kunci + terpilih[i].id_dokumen;
+        if (!jadi[k]) {
+          catatan.textContent = 'Menyiapkan gambar ' + (i + 1) + ' dari ' + total + '...';
+          BANNER_INFO.lama = 0; BANNER_INFO.gagal = 0; BANNER_INFO.pesan = '';
+          const b = await buatGambarPromo(pr, terpilih[i].id_dokumen, gaya);
+          const x = { blob: b, lama: BANNER_INFO.lama, gagal: BANNER_INFO.gagal };
+          if (!x.gagal) jadi[k] = x;
+          if (ke !== nomor || S.layar !== st) return;
+          lama += x.lama; gagal += x.gagal;
+          tambah(b, i);
+        } else { lama += jadi[k].lama; tambah(jadi[k].blob, i); }
       }
-      hasil.forEach(function (h) { URL.revokeObjectURL(h.url); });
-      hasil = baru;
-      kosongkan(wadahHasil);
-      hasil.forEach(function (h) { wadahHasil.append(el('img', { class: 'pratinjau-promo', alt: 'Pratinjau gambar promo', src: h.url })); });
+      BANNER_INFO.lama = lama; BANNER_INFO.gagal = gagal;
       catatan.textContent = hasil.length + ' gambar, ukuran 4:5 (1080 × 1350).';
       if (pilih.gaya === 'polos') catatan.textContent += ' Tanpa tulisan dan logo.';
       if (pilih.gaya === 'watermark') catatan.textContent += ' Logo Gading Pro samar, tanpa tulisan.';
@@ -2160,36 +2200,46 @@ function layarPromo(isi, p) {
         if (BANNER_INFO.gagal) catatan.textContent += ' Foto asli belum bisa dibuka' + (BANNER_INFO.pesan ? ' (' + BANNER_INFO.pesan + ')' : '') + ', jadi memakai foto ber-watermark. Pastikan server sudah versi terbaru.';
         else if (BANNER_INFO.lama) catatan.textContent += ' ' + BANNER_INFO.lama + ' foto belum punya versi asli (diunggah sebelum fitur ini), jadi masih ber-watermark. Unggah ulang fotonya agar bersih.';
       }
-      tombolBagi.disabled = false;
+      if (total > PER_BAGI) catatan.textContent += ' Dikirim bertahap per ' + PER_BAGI + ' gambar.';
       tombolUnduh.disabled = false;
     } catch (e) {
-      if (ke === nomor) catatan.textContent = 'Gambar belum bisa dibuat. Coba lagi.';
+      if (ke !== nomor) return;
+      catatan.textContent = 'Gambar ke-' + (hasil.length + 1) + ' belum bisa dibuat. Periksa internet, lalu ketuk "Pilih semua" untuk mencoba lagi.';
+    }
+    function tambah(b, i) {
+      const h = { nama: namaFilePromo(pr, total > 1 ? i + 1 : 0), blob: b, url: URL.createObjectURL(b) };
+      hasil.push(h);
+      wadahHasil.append(el('img', { class: 'pratinjau-promo', alt: 'Pratinjau gambar promo', src: h.url }));
+      if (!membuka) aturBagi();
     }
   }
 
   function unduh() {
-    hasil.forEach(function (h, i) {
-      setTimeout(function () {
-        const a = el('a', { href: h.url, download: h.nama });
-        document.body.append(a);
-        a.click();
-        a.remove();
-      }, i * 400);   // jeda supaya Chrome tidak memblokir unduhan beruntun
-    });
+    // jeda supaya Chrome tidak memblokir unduhan beruntun
+    hasil.forEach(function (h, i) { setTimeout(function () { unduhBlob(h.url, h.nama); }, i * 400); });
   }
 
   async function bagikan() {
-    if (!hasil.length) return;
-    const files = hasil.map(function (h) { return new File([h.blob], h.nama, { type: 'image/jpeg' }); });
-    if (!(navigator.canShare && navigator.canShare({ files: files }))) { unduh(); return; }
-    sibuk(tombolBagi, true, 'Membuka menu...', 'Bagikan ke WhatsApp');
+    if (hasil.length < akhirBagian()) return;
+    const ke = nomor, files = hasil.slice(bagian * PER_BAGI, (bagian + 1) * PER_BAGI).map(function (h) { return new File([h.blob], h.nama, { type: 'image/jpeg' }); });
+    if (!files.length) return;
+    const gagal = function () { tampilBanner(wb, { jenis: 'waspada', judul: 'Menu Bagikan tidak terbuka', pesan: 'Coba ketuk sekali lagi. Kalau tetap tidak bisa, ketuk Unduh gambar, lalu lampirkan dari Galeri di WhatsApp.' }); };
+    if (!(navigator.canShare && navigator.canShare({ files: files }))) { gagal(); return; }
+    membuka = true;
+    aturBagi('Membuka menu...');
     try {
-      // Gambar promo disebar ke calon pembeli, jadi tidak boleh menyapa pemilik propertinya.
-      await navigator.share({ files: files, text: isiPesan() });
+      // Gambar promo disebar ke calon pembeli, jadi tidak boleh menyapa pemilik propertinya. Pesan cukup di bagian pertama.
+      await navigator.share(bagian ? { files: files } : { files: files, text: isiPesan() });
+      if (ke !== nomor || total <= PER_BAGI) return;
+      const lanjut = (bagian + 1) * PER_BAGI < total;
+      bagian = lanjut ? bagian + 1 : 0;
+      tampilBanner(wb, lanjut ? { jenis: 'info', judul: 'Bagian ' + bagian + ' sudah dibuka', pesan: 'Setelah terkirim, ketuk "' + labelBagi() + '" untuk sisanya.' }
+        : { jenis: 'sukses', judul: 'Semua gambar sudah dibuka di WhatsApp', pesan: 'Pastikan semuanya sudah terkirim.' });
     } catch (e) {
-      if (!e || e.name !== 'AbortError') unduh();
+      if (!e || e.name !== 'AbortError') gagal();
     } finally {
-      sibuk(tombolBagi, false, '', 'Bagikan ke WhatsApp');
+      membuka = false;
+      aturBagi();
     }
   }
 
@@ -7149,7 +7199,10 @@ function layarCetak(isi, p) {
   }
 }
 
+/** 5.27: nama ditambah tanggal dan jam, supaya HP tidak bertanya "Download file lagi?". */
 function unduhBlob(url, nama) {
+  const t = new Date(), dua = function (n) { return String(n).padStart(2, '0'); };
+  nama = nama.replace(/(\.\w+)$/, ' ' + dua(t.getDate()) + '-' + dua(t.getMonth() + 1) + ' ' + [t.getHours(), t.getMinutes(), t.getSeconds()].map(dua).join('.') + '$1');
   const a = el('a', { href: url, download: nama, class: 'tersembunyi' });
   document.body.append(a);
   a.click();
@@ -7361,7 +7414,7 @@ function layarBagikan(isi, p) {
     judulBagian('Foto properti (' + semuaFoto.length + ')'),
     semuaFoto.length ? el('div', {}, kisi, navFoto) : el('p', { class: 'redup', text: 'Belum ada foto properti. Keterangan tetap bisa dikirim.' }),
     dokTambahan.length ? judulBagian('Dokumen tambahan') : null,
-    dokTambahan.length ? el('p', { class: 'kecil redup', text: 'Hanya bila penjual sudah setuju. KTP dan NPWP tidak pernah bisa dibagikan dari sini.' }) : null,
+    dokTambahan.length ? el('p', { class: 'kecil redup', text: 'Hanya bila penjual sudah setuju. PBB dan Sertifikat dikirim dengan tulisan GADING PRO. KTP dan NPWP tidak pernah bisa dibagikan dari sini.' }) : null,
     daftarDok,
     el('div', { class: 'bidang jarak-atas' }, el('label', { class: 'label', for: 'bTeks' }, el('span', { text: 'Keterangan' }), el('span', { class: 'keterangan', text: 'Boleh diubah' })), teks,
       el('p', { class: 'kecil redup', text: 'Alamat lengkap dan komisi tidak dimasukkan. Tambahkan sendiri bila perlu.' })),
@@ -7386,7 +7439,7 @@ function layarBagikan(isi, p) {
   async function siapkan() {
     const nomor = ++urutanSiap;
     const dipilih = semuaFoto.filter(function (x) { return x.pilih; }).concat(dokTambahan.filter(function (x) { return x.pilih; }));
-    const belum = dipilih.filter(function (x) { return !S.urlFoto.has(x.d.id_dokumen); });
+    const belum = dipilih.filter(function (x) { return !S.urlFoto.has(kunciBagikan(x.d)); });
     bagianKirim = 0;
     labelKirim(dipilih.length);
     tombolKirim.disabled = belum.length > 0;
@@ -7396,7 +7449,7 @@ function layarBagikan(isi, p) {
       while (iSiap < belum.length) {
         const x = belum[iSiap++];
         if (nomor !== urutanSiap || S.layar !== st) return;
-        try { await ambilFotoBesar(x.d.id_dokumen, 'bagikan'); } catch (e) { if (e instanceof GalatSesi) throw e; gagal++; }
+        try { await siapkanBagikan(x.d); } catch (e) { if (e instanceof GalatSesi) throw e; gagal++; }
         selesai++;
         if (nomor === urutanSiap) statusSiap.textContent = 'Menyiapkan foto ' + selesai + ' dari ' + belum.length + '...';
       }
@@ -7412,9 +7465,9 @@ function layarBagikan(isi, p) {
     const dipilih = semuaFoto.filter(function (x) { return x.pilih; }).concat(dokTambahan.filter(function (x) { return x.pilih; }));
     // Gerbang terakhir: KTP dan NPWP tidak pernah ikut. Pagar di ambilFotoBesar terlewati bila
     // fotonya sudah ada di memori (pernah dibuka di Lihat Dokumen), karena foto itu tidak diminta ulang.
-    return dipilih.filter(function (x) { return S.urlFoto.has(x.d.id_dokumen) && DOK_KLIEN.indexOf(x.d.jenis) < 0; }).map(function (x, i) {
+    return dipilih.filter(function (x) { return S.urlFoto.has(kunciBagikan(x.d)) && DOK_KLIEN.indexOf(x.d.jenis) < 0; }).map(function (x, i) {
       const nama = bersihkanNama(x.pr.nama_properti) + ' - ' + (x.d.judul || x.d.jenis) + ' ' + (i + 1) + '.jpg';
-      return new File([S.urlFoto.get(x.d.id_dokumen).blob], nama, { type: 'image/jpeg' });
+      return new File([S.urlFoto.get(kunciBagikan(x.d)).blob], nama, { type: 'image/jpeg' });
     });
   }
 
